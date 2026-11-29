@@ -41,13 +41,14 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<ProjectRecor
             .IsRequired();
 
         builder.Property(x => x.OrganizationId)
-            .HasColumnName("OrganizationId");
+            .HasColumnName("OrganizationId")
+            .IsRequired();
 
         builder.HasOne(x => x.Organization)
             .WithMany()
             .HasForeignKey(x => x.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict)
-            .IsRequired(false);
+            .IsRequired();
 
         builder.HasIndex(x => x.OrganizationId);
         builder.HasIndex(x => x.Name).IsUnique();

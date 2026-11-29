@@ -64,6 +64,7 @@ public sealed class PresentationMappingTests
         var project = new Project(
             new ProjectKey(Guid.CreateVersion7(), "MyStore"),
             owner,
+            new OrganizationKey("Acme"),
             createdAt)
         {
             Description = "Online store"
@@ -80,6 +81,8 @@ public sealed class PresentationMappingTests
         Assert.Equal(owner.Id, dto.Owner.Id);
         Assert.Equal(owner.Name, dto.Owner.Name);
         Assert.Equal(ProjectVisibilityDTO.Internal, dto.Access.Visibility);
+        Assert.Equal(project.Organization.Id, dto.Organization.Id);
+        Assert.Equal(project.Organization.Name, dto.Organization.Name);
 
         var mappedMember = Assert.Single(dto.Access.Members);
         Assert.Equal(member.Id, mappedMember.User.Id);
@@ -93,11 +96,13 @@ public sealed class PresentationMappingTests
         var owner = new UserKey(Guid.CreateVersion7(), "owner");
         var member = new UserKey(Guid.CreateVersion7(), "viewer");
         var original = new Project(
-            new ProjectKey(Guid.CreateVersion7(), "Portal"),
-            owner)
+                new ProjectKey(Guid.CreateVersion7(), "Portal"),
+                owner,
+                new OrganizationKey("Acme"))
         {
             Description = "Customer portal"
-        };
+        }
+        ;
 
         original.ChangeVisibility(ProjectVisibility.Internal);
         original.AddMember(member, ProjectRole.Viewer);
@@ -110,6 +115,8 @@ public sealed class PresentationMappingTests
         Assert.Equal(original.Description, restored.Description);
         Assert.Equal(original.CreatedAt, restored.CreatedAt);
         Assert.Equal(ProjectVisibility.Internal, restored.Access.Visibility);
+        Assert.Equal(original.Organization.Id, restored.Organization.Id);
+        Assert.Equal(original.Organization.Name, restored.Organization.Name);
 
         var restoredMember = Assert.Single(restored.Access.Members);
         Assert.Equal(member.Id, restoredMember.User.Id);

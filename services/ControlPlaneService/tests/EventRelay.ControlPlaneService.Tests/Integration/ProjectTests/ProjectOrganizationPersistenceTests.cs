@@ -131,4 +131,31 @@ public sealed class ProjectOrganizationPersistenceTests(
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
+
+    [Fact]
+    public async Task Project_WithoutOrganization_IsRejectedByDatabase()
+    {
+        var owner = new UserKey("Test owner");
+
+        await using var db = CreateDbContext();
+
+        db.Users.Add(CreateUser(owner));
+        await db.SaveChangesAsync();
+
+        var projectId = Guid.CreateVersion7();
+        var projectName = $"Invalid-{Guid.NewGuid():N}";
+        var createdAt = DateTime.UtcNow;
+
+        var exception = await Assert.ThrowsAsync<Npgsql.PostgresException>(
+            () => db.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+            INSERT INTO projects
+                ("Id", "Name", "OwnerId", "CreatedAt", "OrganizationId")
+            VALUES
+                ({projectId}, {projectName}, {owner.Id}, {createdAt}, NULL)
+            """));
+
+        Assert.Equal(Npgsql.PostgresErrorCodes.NotNullViolation, exception.SqlState);
+        Assert.Equal("OrganizationId", exception.ColumnName);
+    }
 }

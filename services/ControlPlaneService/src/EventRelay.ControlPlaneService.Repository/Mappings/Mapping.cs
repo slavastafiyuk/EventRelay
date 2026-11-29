@@ -101,8 +101,7 @@ public sealed class Mapping : IRegister
             .Map(dest => dest.Description, src => src.Description)
             .Map(dest => dest.CreatedAt, src => src.CreatedAt)
             .Map(dest => dest.OwnerId, src => src.Owner.Id)
-            .Map(dest => dest.OrganizationId,
-                 src => src.Organization == null ? (Guid?)null : src.Organization.Id)
+            .Map(dest => dest.OrganizationId, src => src.Organization.Id)
             .Ignore(dest => dest.Owner)
             .Ignore(dest => dest.Organization)
             .Map(dest => dest.Access, src => src.Access);
@@ -170,7 +169,7 @@ public sealed class Mapping : IRegister
             record.CreatedAt,
             record.Description,
             record.Access.Adapt<ProjectAccess>(),
-            record.Organization.Adapt<OrganizationKey?>());
+            record.Organization.Adapt<OrganizationKey>());
     }
 
 

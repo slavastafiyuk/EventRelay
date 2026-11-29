@@ -187,28 +187,6 @@ public sealed class ProjectServiceCreationTests(
             x => x.Id == project.Key.Id));
     }
 
-
-    [Fact]
-    public async Task Create_WithoutOrganization_Throws()
-    {
-        var actor = await ProvisionUserAsync();
-
-        await using var db = CreateDbContext();
-
-        var service = CreateProjectService(db, actor);
-
-        var project = new Project(
-            new ProjectKey($"Invalid-{Guid.NewGuid():N}"),
-            actor);
-
-        await Assert.ThrowsAsync<ArgumentNullException>(
-            () => service.CreateAsync(
-                project, CancellationToken.None));
-
-        Assert.False(await db.Projects.AnyAsync(
-            x => x.Id == project.Key.Id));
-    }
-
     [Fact]
     public async Task Create_AsNonMember_ThrowsKeyNotFound()
     {

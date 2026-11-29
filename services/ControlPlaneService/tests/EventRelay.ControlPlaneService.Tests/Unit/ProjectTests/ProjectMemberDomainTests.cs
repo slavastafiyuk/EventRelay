@@ -1,4 +1,5 @@
 
+using EventRelay.ControlPlaneService.Domain.Entities.Organization;
 using EventRelay.ControlPlaneService.Domain.Entities.Project;
 using EventRelay.ControlPlaneService.Domain.Entities.Project.Access;
 using EventRelay.ControlPlaneService.Domain.Entities.User;
@@ -9,7 +10,10 @@ namespace EventRelay.ControlPlaneService.Tests.Unit.ProjectTests;
 public sealed class ProjectMemberDomainTests
 {
     private static Project NewProject(UserKey owner) =>
-        new(new ProjectKey($"Members-{Guid.NewGuid():N}"), owner);
+    new(
+        new ProjectKey($"Members-{Guid.NewGuid():N}"),
+        owner,
+        new OrganizationKey("Test organization"));
 
     private static UserKey NewUser() =>
         new(Guid.CreateVersion7(), $"user-{Guid.NewGuid():N}");

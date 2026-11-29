@@ -1,4 +1,5 @@
 
+using EventRelay.ControlPlaneService.Domain.Entities.Organization;
 using EventRelay.ControlPlaneService.Domain.Entities.Project;
 using EventRelay.ControlPlaneService.Domain.Entities.Project.Access;
 using EventRelay.ControlPlaneService.Domain.Entities.User;
@@ -11,9 +12,10 @@ public sealed class ProjectPermissionValidationTests
         new(Guid.CreateVersion7(), "Test user");
 
     private static Project NewProject(UserKey owner) =>
-        new(
-            new ProjectKey($"Test-{Guid.NewGuid():N}"),
-            owner);
+    new(
+        new ProjectKey($"Test-{Guid.NewGuid():N}"),
+        owner,
+        new OrganizationKey("Test organization"));
 
     [Theory]
     [InlineData(ProjectPermission.Read)]

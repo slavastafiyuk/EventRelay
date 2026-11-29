@@ -9,7 +9,7 @@ namespace EventRelay.ControlPlaneService.Domain.Entities.Project;
 public class Project
 {
     public ProjectKey Key { get; private set; } = null!;
-    public OrganizationKey? Organization { get; private set; }
+    public OrganizationKey Organization { get; private set; } = null!;
     public UserKey Owner { get; private set; } = null!;
     public string? Description { get; set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
@@ -72,22 +72,18 @@ public class Project
         DateTime createdAt,
         string? description,
         ProjectAccess access,
-        OrganizationKey? organization = null)
+        OrganizationKey organization)
     {
         ArgumentNullException.ThrowIfNull(access);
 
-        var project = new Project(key, owner, createdAt)
+        var project = new Project(key, owner, organization, createdAt)
         {
             Description = description,
-            Access = access,
-            Organization = organization
+            Access = access
         };
 
         if (access.Members.Any(m => m.User.Equals(owner)))
-        {
-            throw new InvalidOperationException(
-                "Project owner cannot be a member.");
-        }
+            throw new InvalidOperationException("Project owner cannot be a member.");
 
         return project;
     }
@@ -96,7 +92,7 @@ public class Project
     {
         ArgumentNullException.ThrowIfNull(validatedKey);
 
-        if (Organization is not null && Organization.Id != validatedKey.Id)
+        if (Organization.Id != validatedKey.Id)
             throw new InvalidOperationException("Cannot change the project's organization.");
 
         Organization = validatedKey;
@@ -104,26 +100,16 @@ public class Project
 
     private Project() { }
 
-    public Project(ProjectKey key, UserKey owner)
+    public Project(ProjectKey key, UserKey owner, OrganizationKey organization)
     {
         Key = key ?? throw new ArgumentNullException(nameof(key));
         Owner = owner ?? throw new ArgumentNullException(nameof(owner));
+        Organization = organization
+            ?? throw new ArgumentNullException(nameof(organization));
     }
 
-    public Project(
-    ProjectKey key,
-    UserKey owner,
-    OrganizationKey organization)
-    : this(key, owner)
-    {
-        Organization = organization ?? throw new ArgumentNullException(nameof(organization));
-    }
-
-    public Project(
-        ProjectKey key,
-        UserKey owner,
-        DateTime createdAt)
-        : this(key, owner)
+    public Project(ProjectKey key, UserKey owner, OrganizationKey organization, DateTime createdAt)
+        : this(key, owner, organization)
     {
         CreatedAt = createdAt;
     }

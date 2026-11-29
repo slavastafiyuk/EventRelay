@@ -220,7 +220,7 @@ namespace EventRelay.ControlPlaneService.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("Name");
 
-                    b.Property<Guid?>("OrganizationId")
+                    b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid")
                         .HasColumnName("OrganizationId");
 
@@ -392,7 +392,8 @@ namespace EventRelay.ControlPlaneService.Infrastructure.Persistence.Migrations
                     b.HasOne("EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.Organization.OrganizationKeyRecord", "Organization")
                         .WithMany()
                         .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.User.UserKeyRecord", "Owner")
                         .WithMany()

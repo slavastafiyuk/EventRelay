@@ -20,12 +20,9 @@ public sealed class ProjectService(
 {
     #region Project Management
 
-    public async Task<ProjectKey> CreateAsync(
-        Project project,
-        CancellationToken cancellationToken)
+    public async Task<ProjectKey> CreateAsync(Project project, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(project);
-        ArgumentNullException.ThrowIfNull(project.Organization);
 
         Guard.IsNotNullOrWhiteSpace(project.Key.Name);
 
@@ -67,9 +64,7 @@ public sealed class ProjectService(
         return project.Key;
     }
 
-    public Task<Project?> GetByIdAsync(
-        Guid id,
-        CancellationToken cancellationToken)
+    public Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
     {
         return GetAuthorizedAsync(
             id,
@@ -77,23 +72,14 @@ public sealed class ProjectService(
             cancellationToken);
     }
 
-    public async Task<Project?> GetAuthorizedAsync(
-        Guid id,
-        ProjectPermission permission,
-        CancellationToken cancellationToken)
+    public async Task<Project?> GetAuthorizedAsync(Guid id, ProjectPermission permission, CancellationToken cancellationToken)
     {
         var user = currentUser.UserKey
-            ?? throw new InvalidOperationException(
-                "Current user is not initialized.");
+            ?? throw new InvalidOperationException("Current user is not initialized.");
 
-        var project = await repository.GetByIdAsync(
-            id,
-            cancellationToken);
+        var project = await repository.GetByIdAsync(id, cancellationToken);
 
         if (project is null)
-            return null;
-
-        if (project.Organization is not { } organization)
             return null;
 
         if (!project.HasPermission(user, permission))
@@ -108,7 +94,7 @@ public sealed class ProjectService(
 
         var isOrganizationMember =
             await organizationService.IsMemberAsync(
-                organization,
+                project.Organization,
                 user,
                 cancellationToken);
 
@@ -118,9 +104,7 @@ public sealed class ProjectService(
         return project;
     }
 
-    public async Task<ProjectKey> LoadKeyAsync(
-        ProjectKey key,
-        CancellationToken cancellationToken)
+    public async Task<ProjectKey> LoadKeyAsync(ProjectKey key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
 
@@ -260,31 +244,14 @@ public sealed class ProjectService(
 
     #region Helper Methods
 
-    private async Task<UserKey> GetOrganizationMemberAsync(
-        Project project,
-        UserKey user,
-        CancellationToken cancellationToken)
+    private async Task<UserKey> GetOrganizationMemberAsync(Project project, UserKey user, CancellationToken cancellationToken)
     {
-        var organization = project.Organization
-            ?? throw new InvalidOperationException(
-                "Project has no organization.");
+        var validatedUser = await userService.LoadKeyAsync(user, cancellationToken);
 
-        var validatedUser =
-            await userService.LoadKeyAsync(
-                user,
-                cancellationToken);
-
-        var isMember =
-            await organizationService.IsMemberAsync(
-                organization,
-                validatedUser,
-                cancellationToken);
+        var isMember = await organizationService.IsMemberAsync(project.Organization, validatedUser, cancellationToken);
 
         if (!isMember)
-        {
-            throw new KeyNotFoundException(
-                "User not found.");
-        }
+            throw new KeyNotFoundException("User not found.");
 
         return validatedUser;
     }

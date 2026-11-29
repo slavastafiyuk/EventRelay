@@ -15,8 +15,8 @@ public sealed class ProjectRecord
     public Guid OwnerId { get; set; }
     public UserKeyRecord Owner { get; set; } = null!;
 
-    public Guid? OrganizationId { get; set; }
-    public OrganizationKeyRecord? Organization { get; set; }
+    public Guid OrganizationId { get; set; }
+    public OrganizationKeyRecord Organization { get; set; } = null!;
 
     public ProjectAccessRecord Access { get; set; } = null!;
 }
