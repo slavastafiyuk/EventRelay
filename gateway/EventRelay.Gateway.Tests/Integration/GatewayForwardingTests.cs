@@ -54,22 +54,21 @@ public sealed class GatewayForwardingFixture : IAsyncLifetime
         });
 
         var app = builder.Build();
-        app.Map("/{**catchAll}", (HttpContext context) =>
+        app.Map("/{**catchAll}", (HttpContext context, string? catchAll) =>
         {
+            _ = catchAll;
+
             var received = new ForwardedRequest(
                 Service: serviceName,
                 Method: context.Request.Method,
                 Path: context.Request.Path.Value ?? "",
-                Authorization:
-                    context.Request.Headers.Authorization.ToString(),
-                ApiKey:
-                    context.Request.Headers["X-API-Key"].ToString());
+                Authorization: context.Request.Headers.Authorization.ToString(),
+                ApiKey: context.Request.Headers["X-API-Key"].ToString());
 
             return Results.Json(received);
         });
 
         await app.StartAsync();
-
         return app;
     }
 

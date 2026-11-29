@@ -164,6 +164,6 @@ app.MapGet(
         return Results.Ok(response);
     });
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program { }

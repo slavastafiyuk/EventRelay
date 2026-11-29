@@ -50,7 +50,7 @@ if (!info.Environment.TryGetValue(connectionStringKey, out var connectionString)
 }
 using var process = Process.Start(info) ?? throw new InvalidOperationException("Failed to start dotnet.");
 
-process.WaitForExit();
+await process.WaitForExitAsync();
 
 Console.WriteLine(
     process.ExitCode == 0
