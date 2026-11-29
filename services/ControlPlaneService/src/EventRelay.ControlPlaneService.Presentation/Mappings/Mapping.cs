@@ -30,13 +30,15 @@ public sealed class Mapping : IRegister
         config.NewConfig<ProjectKeyDTO, ProjectKey>()
             .MapToConstructor(true);
         config.NewConfig<ProjectDTO, Project>()
-            .MapWith(src => Project.Restore(
-                new ProjectKey(src.Key.Id, src.Key.Name),
-                new UserKey(src.Owner.Id, src.Owner.Name),
-                src.CreatedAt,
-                src.Description,
-                src.Access.Adapt<ProjectAccess>()));
+             .MapWith(src => Project.Restore(
+                 new ProjectKey(src.Key.Id, src.Key.Name),
+                 new UserKey(src.Owner.Id, src.Owner.Name),
+                 src.CreatedAt,
+                 src.Description,
+                 src.Access.Adapt<ProjectAccess>(),
+                 src.Organization.Adapt<OrganizationKey>()));
         config.NewConfig<ProjectCreateDTO, Project>()
+            .Ignore(dest => dest.Organization)
             .Ignore(dest => dest.Owner);
 
         #endregion Project Mappings
@@ -130,6 +132,7 @@ public sealed class Mapping : IRegister
             Description = project.Description,
             Access = project.Access.Adapt<ProjectAccessDTO>(),
             Owner = project.Owner.Adapt<UserKeyDTO>(),
+            Organization = project.Organization.Adapt<OrganizationKeyDTO>(),
             CreatedAt = project.CreatedAt
         };
     }

@@ -1,3 +1,4 @@
+using EventRelay.ControlPlaneService.Domain.Entities.Organization;
 using EventRelay.ControlPlaneService.Domain.Entities.Project;
 using EventRelay.ControlPlaneService.Domain.Entities.Project.Access;
 using EventRelay.ControlPlaneService.Domain.Entities.User;
@@ -34,17 +35,28 @@ public sealed class ProjectPersistenceTests(CreatePostgresContainer fixture)
     public async Task Project_Relationships_CanBeLoadedIndividually()
     {
         var owner = new UserKey(Guid.CreateVersion7(), "TestOwner");
-
-        var project = new Project(new ProjectKey($"Debug-{Guid.NewGuid():N}"), owner);
+        var organization = new Organization(new OrganizationKey($"Org-{Guid.NewGuid():N}"), owner);
+        var project = new Project(new ProjectKey($"Debug-{Guid.NewGuid():N}"), owner, organization.Key);
 
         await using (var db = CreateDbContext())
         {
             db.Users.Add(CreateUserRecord(owner));
             await db.SaveChangesAsync();
 
+            var organizationRepository = new OrganizationRepository(db);
+
+            await organizationRepository.AddAsync(
+                organization,
+                CancellationToken.None);
+
+            await db.SaveChangesAsync();
+
             var repository = new ProjectRepository(db);
 
-            await repository.AddAsync(project, CancellationToken.None);
+            await repository.AddAsync(
+                project,
+                CancellationToken.None);
+
             await db.SaveChangesAsync();
         }
 
@@ -138,6 +150,8 @@ public sealed class ProjectPersistenceTests(CreatePostgresContainer fixture)
             Assert.Equal(project.Key.Name, loaded.Key.Name);
             Assert.Equal(ProjectVisibility.Private, loaded.Access.Visibility);
             Assert.Empty(loaded.Access.Members);
+            Assert.Equal(organization.Key.Id, loaded.Organization.Id);
+            Assert.Equal(organization.Key.Name, loaded.Organization.Name);
         }
     }
 }

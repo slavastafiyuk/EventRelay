@@ -41,4 +41,4 @@ app.MapGet("/api/events/ping", () =>
         status = "ok"
     }));
 
-app.Run();
+await app.RunAsync();

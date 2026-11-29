@@ -1,8 +1,10 @@
 using EventRelay.ControlPlaneService.Domain.Entities.Api;
+using EventRelay.ControlPlaneService.Domain.Entities.Organization;
 using EventRelay.ControlPlaneService.Domain.Entities.Project;
 using EventRelay.ControlPlaneService.Domain.Entities.Project.Access;
 using EventRelay.ControlPlaneService.Domain.Entities.User;
 using EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.Api;
+using EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.Organization;
 using EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.Project;
 using EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.Project.Access;
 using EventRelay.ControlPlaneService.Infrastructure.Persistence.Models.User;
@@ -34,6 +36,8 @@ public sealed class RepositoryMappingTests
         Assert.Equal(originalMember.User.Id, recordMember.UserId);
         Assert.Equal(originalMember.Role, recordMember.Role);
         Assert.Null(recordMember.User);
+        Assert.Equal(original.Organization.Id, record.OrganizationId);
+        Assert.Null(record.Organization);
     }
 
     [Fact]
@@ -45,6 +49,7 @@ public sealed class RepositoryMappingTests
         var originalMember = Assert.Single(original.Access.Members);
         var recordMember = Assert.Single(record.Access.Members);
         recordMember.User = originalMember.User.Adapt<UserKeyRecord>();
+        record.Organization = original.Organization.Adapt<OrganizationKeyRecord>();
         var restored = record.Adapt<Project>();
 
         Assert.NotSame(original, restored);
@@ -55,6 +60,8 @@ public sealed class RepositoryMappingTests
         Assert.Equal(original.Description, restored.Description);
         Assert.Equal(original.CreatedAt, restored.CreatedAt);
         Assert.Equal(original.Access.Visibility, restored.Access.Visibility);
+        Assert.Equal(original.Organization.Id, restored.Organization.Id);
+        Assert.Equal(original.Organization.Name, restored.Organization.Name);
 
         var restoredMember = Assert.Single(restored.Access.Members);
 
@@ -96,6 +103,11 @@ public sealed class RepositoryMappingTests
             Name = "Invalid project",
             Description = "Invalid membership",
             CreatedAt = DateTime.UtcNow,
+            Organization = new OrganizationKeyRecord
+            {
+                Id = Guid.CreateVersion7(),
+                Name = "Acme"
+            },
             Owner = new UserKeyRecord
             {
                 Id = ownerId,
@@ -128,6 +140,7 @@ public sealed class RepositoryMappingTests
         var project = new Project(
             new ProjectKey(Guid.CreateVersion7(), "MyStore"),
             new UserKey(Guid.CreateVersion7(), "owner"),
+            new OrganizationKey("Acme"),
             new DateTime(2026, 10, 20, 12, 30, 0, DateTimeKind.Utc))
         {
             Description = "Online store"

@@ -24,7 +24,7 @@ var root = directory.FullName;
 var project = Path.Combine(root, "services/ControlPlaneService/src/EventRelay.ControlPlaneService.Infrastructure");
 var startup = Path.Combine(root, "services/ControlPlaneService/src/EventRelay.ControlPlaneService.Api");
 
-var info = new ProcessStartInfo("dotnet")
+var info = new ProcessStartInfo(GetDotnetPath())
 {
     WorkingDirectory = root,
     UseShellExecute = false
@@ -50,7 +50,7 @@ if (!info.Environment.TryGetValue(connectionStringKey, out var connectionString)
 }
 using var process = Process.Start(info) ?? throw new InvalidOperationException("Failed to start dotnet.");
 
-process.WaitForExit();
+await process.WaitForExitAsync();
 
 Console.WriteLine(
     process.ExitCode == 0
@@ -59,3 +59,34 @@ Console.WriteLine(
 
 Console.WriteLine("Press Enter to exit.");
 Console.ReadLine();
+
+#region Helper Methods
+
+static string GetDotnetPath()
+{
+    var hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+
+    if (!string.IsNullOrWhiteSpace(hostPath) && Path.IsPathFullyQualified(hostPath) && File.Exists(hostPath))
+    {
+        return hostPath;
+    }
+
+    var runtimeDirectory = new DirectoryInfo(
+        System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+
+    var dotnetDirectory = runtimeDirectory.Parent?.Parent?.Parent
+        ?? throw new InvalidOperationException("Unable to locate the .NET installation directory.");
+
+    var executableName = OperatingSystem.IsWindows()
+        ? "dotnet.exe"
+        : "dotnet";
+
+    var dotnetPath = Path.Combine(dotnetDirectory.FullName, executableName);
+
+    if (!File.Exists(dotnetPath))
+        throw new FileNotFoundException("Unable to locate the .NET executable.", dotnetPath);
+
+    return dotnetPath;
+}
+
+#endregion Helper Methods

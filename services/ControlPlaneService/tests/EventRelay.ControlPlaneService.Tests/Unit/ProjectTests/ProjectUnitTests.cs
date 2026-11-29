@@ -1,3 +1,4 @@
+using EventRelay.ControlPlaneService.Domain.Entities.Organization;
 using EventRelay.ControlPlaneService.Domain.Entities.Project;
 using EventRelay.ControlPlaneService.Domain.Entities.Project.Access;
 using EventRelay.ControlPlaneService.Domain.Entities.User;
@@ -12,7 +13,7 @@ public sealed class ProjectUnitTests
         var owner = new UserKey(Guid.NewGuid(), "owner");
         var member = new UserKey(Guid.NewGuid(), "member");
         var outsider = new UserKey(Guid.NewGuid(), "outsider");
-        var project = new Project(new ProjectKey("MyProject"), owner);
+        var project = new Project(new ProjectKey("MyProject"), owner, new OrganizationKey("Test organization"));
 
         Assert.True(project.HasPermission(owner, ProjectPermission.Read));
         Assert.False(project.HasPermission(member, ProjectPermission.Read));
@@ -43,7 +44,8 @@ public sealed class ProjectUnitTests
 
         var project = new Project(
             new ProjectKey("TestProject"),
-            owner);
+            owner,
+            new OrganizationKey("Test organization"));
 
         project.ChangeVisibility(ProjectVisibility.Internal);
 
@@ -75,7 +77,8 @@ public sealed class ProjectUnitTests
 
         var project = new Project(
             new ProjectKey("TestProject"),
-            owner);
+            owner,
+            new OrganizationKey("Test organization"));
 
         var actual = project.HasPermission(owner, permission);
 
