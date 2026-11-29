@@ -78,7 +78,7 @@ public sealed class TransactionalDependencyInjectionTests
         }
     }
 
-    private static IServiceCollection CreateServices()
+    private static ServiceCollection CreateServices()
     {
         var services = new ServiceCollection();
 
@@ -125,7 +125,7 @@ public sealed class TransactionalDependencyInjectionTests
         var unitOfWork = scope.ServiceProvider
             .GetRequiredService<RecordingUnitOfWork>();
 
-        Assert.IsAssignableFrom<TransactionalProxy>(service);
+        Assert.IsType<TransactionalProxy>(service, exactMatch: false);
 
         var result = await service.GetResultAsync(Ct);
 
@@ -197,7 +197,7 @@ public sealed class TransactionalDependencyInjectionTests
         var unitOfWork = scope.ServiceProvider
             .GetRequiredService<RecordingUnitOfWork>();
 
-        Assert.IsAssignableFrom<TransactionalProxy>(handler);
+        Assert.IsType<TransactionalProxy>(handler, exactMatch: false);
 
         var result = await handler.HandleAsync(Ct);
 
@@ -259,7 +259,7 @@ public sealed class TransactionalDependencyInjectionTests
             var service = scope.ServiceProvider
                 .GetRequiredService<IDisposableTestService>();
 
-            Assert.IsAssignableFrom<TransactionalProxy>(service);
+            Assert.IsType<TransactionalProxy>(service, exactMatch: false);
 
             Assert.Equal(0, tracker.Disposals);
         }

@@ -29,6 +29,12 @@ public sealed class ProjectAccessConcurrencyTests(
     private static readonly CancellationToken Ct =
         CancellationToken.None;
 
+    private static readonly string[] ExpectedConflictTitles =
+        [
+            "Transaction conflict.",
+            "Project membership conflict."
+        ];
+
     private static readonly JsonSerializerOptions JsonOptions =
         new(JsonSerializerDefaults.Web)
         {
@@ -489,34 +495,17 @@ public sealed class ProjectAccessConcurrencyTests(
                 ProjectRoleDTO.Viewer,
                 cancellationToken: ct));
 
-        Assert.Equal(
-            HttpStatusCode.Conflict,
-            result.Status);
+        Assert.Equal(HttpStatusCode.Conflict, result.Status);
+        Assert.Contains(result.ProblemTitle, ExpectedConflictTitles);
 
-        Assert.Contains(
-            result.ProblemTitle,
-            new[]
-            {
-                "Transaction conflict.",
-                "Project membership conflict."
-            });
+        var access = await LoadAccessAsync(scenario.ProjectId);
 
-        var access = await LoadAccessAsync(
-            scenario.ProjectId);
-
-        Assert.Equal(
-            ProjectVisibility.Internal,
-            access.Visibility);
+        Assert.Equal(ProjectVisibility.Internal, access.Visibility);
 
         var member = Assert.Single(access.Members);
 
-        Assert.Equal(
-            scenario.Member.Id,
-            member.UserId);
-
-        Assert.Equal(
-            ProjectRole.Viewer,
-            member.Role);
+        Assert.Equal(scenario.Member.Id, member.UserId);
+        Assert.Equal(ProjectRole.Viewer, member.Role);
     }
 
 }

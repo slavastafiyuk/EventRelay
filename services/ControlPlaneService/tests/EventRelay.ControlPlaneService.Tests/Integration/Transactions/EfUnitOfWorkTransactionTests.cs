@@ -750,7 +750,7 @@ public sealed class EfUnitOfWorkTransactionTests(
         var handler = scope.ServiceProvider
             .GetRequiredService<ITransactionalWriteHandler>();
 
-        Assert.IsAssignableFrom<TransactionalProxy>(handler);
+        Assert.IsType<TransactionalProxy>(handler, exactMatch: false);
 
         if (shouldFail)
         {
