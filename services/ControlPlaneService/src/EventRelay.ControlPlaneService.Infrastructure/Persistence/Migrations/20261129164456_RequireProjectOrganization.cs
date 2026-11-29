@@ -10,6 +10,22 @@ public partial class RequireProjectOrganization : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.Sql(
+            """
+        DO $$
+        BEGIN
+            IF EXISTS (
+                SELECT 1
+                FROM projects
+                WHERE "OrganizationId" IS NULL
+            ) THEN
+                RAISE EXCEPTION
+                    'Cannot require project organization: projects without organizations exist.'
+                    USING ERRCODE = '23502';
+            END IF;
+        END $$;
+        """);
+
         migrationBuilder.AlterColumn<Guid>(
             name: "OrganizationId",
             table: "projects",
